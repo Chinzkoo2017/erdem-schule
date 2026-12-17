@@ -141,7 +141,7 @@ function draw(){
  sky.style.transform='translate('+px*.68+'%,'+py*.84+'%)'
  diorama.style.transform='translateY('+(1.45*sin(t*1.42)+q*8)+'%) rotateY('+yaw+'deg) rotateX('+pitch+'deg) rotateZ('+(.86*sin(t*.81)-1.9)+'deg) scale('+(1+q*.5)+')'
  for(let i=0;i<3;i++){
-  const depth=[.075,.046,-.024][i]*diorama.clientWidth
+  const depth=[.075,.046,.012][i]*diorama.clientWidth
   layers[i].style.transform='translateZ('+depth+'px) scale('+(1-depth/1600)+')'
  }
  ctx.clearRect(0,0,w,h)
@@ -164,3 +164,9 @@ function frame(now){
  requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
+function openChapter(){
+ const page=['#language','#dance','#music','#sport'].indexOf(location.hash)
+ if(page>=0)jump(page)
+}
+addEventListener('hashchange',openChapter)
+addEventListener('load',openChapter)

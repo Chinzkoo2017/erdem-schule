@@ -27,17 +27,17 @@
 .sky,#world,#air{position:absolute;inset:0;pointer-events:none}
 .sky{inset:-1.5%;background:linear-gradient(180deg,#e4f6ff7a,#e4f6ff00 38%),linear-gradient(90deg,#ebf7ffde,#d8efffe3 19%,#c2eaff56 58%,#d1eaff12),url(sky.webp) center bottom/100% 100%}
 .sky:after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 74%,#0a347122 92%,#062a5670)}
-#world{perspective:1600px;display:grid;place-items:center;left:40%;right:1%;top:8%;bottom:0}
+#world{perspective:1600px;display:grid;place-items:center;left:39.5%;right:2.5%;top:8%;bottom:0}
 #diorama{position:relative;width:min(100%,100svh);aspect-ratio:4/3;transform-style:preserve-3d;will-change:transform}
 .meadow{position:absolute;top:37%;left:0;width:100%;height:auto;filter:drop-shadow(3px 20px 17px #0628533b)}
 .prop,.actor,.mast,.mast:before,.prop:before,#flag{position:absolute}
 .prop{transform-style:preserve-3d}
 .actor{inset:0;background:url(actors.webp) no-repeat;background-size:auto 100%;transform:translateZ(1px);filter:drop-shadow(3px 4px 3px #44250f26)}
-.kids{width:38%;aspect-ratio:739/819;bottom:22%;left:16.5%}
+.kids{width:38%;aspect-ratio:739/819;bottom:23.7%;left:16.5%}
 .kids .actor{background-position:left center;clip-path:polygon(0 0,97% 0,100% 76%,100% 100%,0 100%)}
-.ger{width:34.5%;aspect-ratio:716/819;left:53.4%;bottom:30%}
+.ger{width:34.5%;aspect-ratio:716/819;left:54.3%;bottom:31%}
 .ger .actor{background-position:61.7% center;clip-path:polygon(0 0,100% 0,100% 84%,75% 100%,2% 91%,.6% 70%)}
-.foal{width:17%;aspect-ratio:455/819;bottom:25.7%;left:55%}
+.foal{width:17%;aspect-ratio:455/819;bottom:25.7%;left:54%}
 .foal .actor{background-position:right center}
 .prop:before{content:"";left:-6%;width:116%;bottom:-1%;height:17%;background:radial-gradient(ellipse,#301602b3,#37220a70 38%,transparent 71%);transform:rotate(-2deg)}
 .ger:before{bottom:6%;height:18%}
@@ -72,7 +72,7 @@ h1{font-size:min(7vw,11.4svh)}
 #tabs button,#close{font-size:15px;min-height:40px;padding:0 1.4em;font-weight:700;border-radius:28px}
 #tabs button[aria-pressed=true],#close{background:#113a70;color:white}
 #close{font-size:26px;padding:0;width:44px;height:44px;flex-shrink:0}
-#tabs button:hover{color:#d25518}
+#tabs button[aria-pressed=false]:hover{color:#bc4810}
 [hidden]{display:none!important}
 #courses summary{display:flex;justify-content:space-between}
 #courses .visit{display:block;font-size:16px;margin:0 0 24px;color:#0f559c;text-decoration:underline;padding:4px 0}

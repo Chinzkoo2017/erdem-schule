@@ -1,9 +1,10 @@
 // Miniature theatre. Right-handed world, y up, camera on positive Z.
 // A depth buffer makes the articulated models usable even without a GPU.
-function theatre(canvas){
+function theatre(canvas,gpu){
  const {PI,sin,cos,sqrt,abs,pow,max,min}=Math,T=2*PI
- const context=canvas.getContext('2d',{alpha:true})
- const side=canvas.width,bitmap=context.createImageData(side,side),pixels=new Uint32Array(bitmap.data.buffer),depth=new Float32Array(side*side)
+ const context=!gpu&&canvas.getContext('2d',{alpha:true})
+ const side=canvas.width,bitmap=context&&context.createImageData(side,side)
+ const pixels=context&&new Uint32Array(bitmap.data.buffer),depth=context&&new Float32Array(side*side)
  const gold=0xffbc38,brass=0xc2731a,ice=0x44e7ed,blue=0x1457bb,navy=0x102e6c,red=0xe52539,skin=0xffb276,black=0x21182b,ivory=0xffefcd
  let root,clock,index=-1,act
  function group(parent,x=0,y=0,z=0){
@@ -19,10 +20,12 @@ function theatre(canvas){
    let a=fn(u,v),b=fn(u+du,v),d=fn(u-du,v),e=fn(u,v+dv),f=fn(u,v-dv)
    let x=b[0]-d[0],y=b[1]-d[1],z=b[2]-d[2],X=e[0]-f[0],Y=e[1]-f[1],Z=e[2]-f[2]
    verts.push(...a,...norm(y*Z-z*Y,z*X-x*Z,x*Y-y*X))
-   let k=6*(j*(nu+1)+i),l=k-6*(nu+1)
-   if(i&&j)tri.push(l-6,l,k,k,k-6,l-6)
+   // Software uses float offsets, WebGL uses vertex indices.
+   const stride=gpu?1:6
+   let k=stride*(j*(nu+1)+i),l=k-stride*(nu+1)
+   if(i&&j)tri.push(l-stride,l,k,k,k-stride,l-stride)
   }
-  g.children.push({v:new Float32Array(verts),t:new Uint32Array(tri),screen:new Float32Array(verts.length),r:c>>16,b:c&255,g:c>>8&255,gloss:gloss||(c===gold?.68:.09)})
+  g.children.push({v:new Float32Array(verts),t:new Uint32Array(tri),screen:!gpu&&new Float32Array(verts.length),r:c>>16,b:c&255,g:c>>8&255,gloss:gloss||(c===gold?.68:.09)})
  }
  function ball(g,c,x,y,z,w,h=w,d=w,n=16,spec=0){
   let o=group(g,x,y,z)
@@ -84,6 +87,7 @@ function theatre(canvas){
    for(let obj of node.children)paint(obj,mat,scale*node.size)
    return
   }
+  if(gpu)return gpu.draw(node,m)
   let v=node.v,s=node.screen
   for(let i=0;i<v.length;i+=6){
    let x=v[i],y=v[i+1],z=v[i+2],X=v[i+3],Y=v[i+4],Z=v[i+5]
@@ -301,14 +305,17 @@ function theatre(canvas){
   }
  }
  function clamp(x){return min(1,max(x,0))}
- return (id,t,p=0)=>{
+ return (id,t,p=0,angle=0)=>{
   if(id!==index){
+   if(gpu)gpu.reset()
    root=group();index=id
    act=[alphabet,dancer,music,sport][id]()
   }
   act(t,p)
-  pixels.fill(0);depth.fill(-100)
-  paint(root,[1,0,0,0,0,1,0,0,0,0,1,0],1)
-  context.putImageData(bitmap,0,0)
+  if(gpu)gpu.clear()
+  else {pixels.fill(0);depth.fill(-100)}
+  const c=cos(angle),s=sin(angle)
+  paint(root,[c,0,s,0,0,1,0,0,-s,0,c,0],1)
+  if(context)context.putImageData(bitmap,0,0)
  }
 }

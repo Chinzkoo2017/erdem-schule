@@ -115,3 +115,51 @@ h1{font-size:min(7vw,11.4svh)}
  #choices{bottom:1.5%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#stage.interactive canvas{pointer-events:auto;cursor:grab;touch-action:pan-y pinch-zoom}
+#stage.interactive canvas:active{cursor:grabbing}
+#lessonText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.turn{display:flex;align-items:center;gap:12px;background:#fffefa;color:#143967;border-radius:28px;padding:4px 18px;font-size:14px;font-weight:bold;box-shadow:0 3px 18px #09346326}
+#angle{width:128px;height:36px;margin:0;accent-color:#154885;cursor:ew-resize}
+:focus-visible{outline:3px solid #b23f00;outline-offset:3px}
+#stage{top:max(74px,10svh);bottom:max(90px,12svh)}
+#volume{width:min(78vw,108svh)}
+@media(max-width:980px),(max-aspect-ratio:11/10){
+ #choices{flex-wrap:wrap;justify-content:center;max-width:100%;width:100%;bottom:3%;gap:8px}
+ .turn{margin:0 max(10%,calc(50% - 150px));white-space:nowrap;font-size:13px}
+ #angle{width:100px}
+ #stage{bottom:134px}
+ #volume{width:min(94vw,calc((100svh - 244px)*1.11));aspect-ratio:1.11}
+ #motion{z-index:3}
+ #choices:not([hidden])~#motion{bottom:auto;top:78px}
+}
+@media(max-height:675px){
+ .scene{min-height:100svh}
+ #world{top:52%}
+ #diorama{max-width:51svh}
+}
+@media(max-height:540px) and (orientation:landscape){
+ header{height:52px}
+ .crest{width:36px;height:36px}
+ .copy{width:48%;top:48%;left:4%;translate:0 -50%;text-align:left}
+ .ann,.copy p,.scroll{display:none}
+ h1,:lang(de) h1{font-size:10svh;margin:10px 0}
+ .actions{justify-content:start}
+ .actions .pill{min-height:36px;font-size:12px;padding:0 10px}
+ #world{inset:10% 1% 10% 48%}
+ #diorama{width:min(100%,99svh);max-width:85svh}
+ #stage{top:52px;bottom:60px}
+ #volume{width:min(76vw,calc((100svh - 130px)*1.61));aspect-ratio:1.61}
+ #choices{bottom:2%;flex-wrap:nowrap;gap:5px;width:max-content}
+ .turn{margin:0;padding:0 8px}
+ .turn span{position:absolute;clip-path:inset(50%)}
+ #angle{width:76px}
+ #tabs button{padding:0 10px;font-size:13px}
+ #choices:not([hidden])~#motion{top:58px;right:2%}
+ .side b{font-size:3.85cqw}
+ .side .lesson{font-size:2.85cqw}
+}
+@media(max-width:360px){
+ .actions .pill{font-size:12px;padding:0 8px}
+ #tabs button{padding:0 5px}
+ .turn{margin:0 10%}
+}

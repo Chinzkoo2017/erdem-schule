@@ -12,6 +12,7 @@ document.addEventListener('click',e=>{
  const open=e.target===menu&&!header.classList.contains('open')
  header.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);menu.textContent=open?'×':'☰'
  options.hidden=!(lang.contains(e.target)&&options.hidden)
+ lang.setAttribute('aria-expanded',String(!options.hidden))
  if(options.contains(e.target)&&e.target.lang){
  german=e.target.lang==='de';document.documentElement.lang=german?'de':'mn'
  $('#lang span').textContent=german?'DE':'MN'
@@ -20,8 +21,8 @@ document.addEventListener('click',e=>{
  labels();buildBook();navFlag=waveFlag($("#languageFlag"),german);draw()
  }
 })
-onkeydown=e=>{if(e.key==='Escape')document.body.click()}
-motion.onclick=()=>{paused=!paused;labels();draw()}
+
+motion.onclick=()=>{paused=!paused;labels();draw();scheduleFrame()}
 function resize(){
  w=cv.parentElement.clientWidth;h=cv.parentElement.clientHeight;mobile=matchMedia('(max-aspect-ratio:11/10),(max-width:780px)').matches
  let d=Math.min(devicePixelRatio,2);cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';ctx.setTransform(d,0,0,d,0,0);draw()
@@ -61,9 +62,36 @@ const volume=$('#volume'),stage=$('#stage'),home=$('#home'),world=$('#world'),di
 const layers=[$('.kids'),$('.foal'),$('.ger')]
 const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>.5-.5*cos(PI*clamp(x))
 let navFlag=waveFlag($('#languageFlag')),mastFlag=waveFlag($('#flag'))
-const puppet=document.createElement('canvas')
-puppet.width=puppet.height=innerWidth<700?384:620
-const renderObject=theatre(puppet)
+const angle=$('#angle')
+let puppet,renderObject,drag
+function prepareModel(tryGPU=true){
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=innerWidth<700?384:620
+ const gpu=tryGPU&&window.createRenderer?.(canvas)
+ // A canvas with a WebGL context cannot switch to 2D.
+ if(!gpu&&tryGPU)return prepareModel(false)
+ puppet=canvas
+ renderObject=theatre(canvas,gpu)
+ if(gpu)canvas.addEventListener('webglcontextlost',()=>{
+  prepareModel(false)
+  canvas.replaceWith(puppet)
+  lastModel=-1
+  draw()
+ },{once:true})
+ canvas.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return
+  canvas.setPointerCapture(e.pointerId)
+  drag={x:e.clientX,angle:Number(angle.value)}
+ }
+ canvas.onlostpointercapture=()=>{drag=null}
+ canvas.onpointermove=e=>{
+  if(!drag||!canvas.hasPointerCapture(e.pointerId))return
+  const degrees=drag.angle+(e.clientX-drag.x)*360/canvas.clientWidth
+  angle.value=((degrees+180)%360+360)%360-180
+  angle.oninput()
+ }
+}
+angle.oninput=()=>{lastModel=-1;draw()}
 const topics=[...document.querySelectorAll('summary')]
 const stops=[.91,1.56,2.21,2.86]
 let leaves=[],holders=[],active=-1,lastModel=-1,lastTime=-1,bookOpen=false
@@ -94,12 +122,21 @@ buildBook()
 for(let button of [again,hint,$('#discover')])button.onclick=e=>{e.preventDefault();jump(0)}
 $('#close').onclick=()=>jump(-1)
 addEventListener('keydown',e=>{
- if(!bookOpen||header.classList.contains('open')||!options.hidden)return
+ if(header.classList.contains('open')||!options.hidden){
+  if(e.key==='Escape'){
+   const trigger=options.hidden?menu:lang
+   document.body.click()
+   trigger.focus()
+  }
+  return
+ }
+ if(!bookOpen||scrollY>=home.offsetHeight-h/2||e.altKey||e.ctrlKey||e.metaKey||e.target===angle&&e.key!=='Escape')return
  if(e.key==='ArrowRight')jump(Math.min(active+1,3))
  if(e.key==='ArrowLeft')jump(active-1)
  if(e.key==='Escape')jump(-1)
 })
 function animateBook(q){
+ if(paused)q=q<.3?0:stops[Math.min(3,Math.max(0,Math.round((q-.91)/.65)))]
  const show=ease((q-.11)/.34)*(1-ease((q-3.10)/.30))
  const spread=ease((q-.28)/.51)+ease((q-1.11)/.32)+ease((q-1.76)/.32)+ease((q-2.41)/.32)
  bookOpen=show>.52
@@ -108,7 +145,9 @@ function animateBook(q){
  sky.style.filter=show?'blur('+show*4+'px)':'none'
  world.style.opacity=1-ease(q/.46)
  copy.style.transform='translateY('+(-ease(q/.41)*10)+'vh)';copy.style.opacity=1-ease(q/.35);copy.inert=q>.31
+ stage.classList.toggle('interactive',bookOpen)
  if(!show)return
+ if(!puppet)prepareModel()
  const tilt=paused?0:sin(t*.72)*1.25
  volume.style.transform='scale('+(.84+.16*show)+') rotateX('+(6+py*7+tilt)+'deg) rotateY('+(-21+21*ease(q/.78)+px*9)+'deg) rotateZ('+(-1.6+tilt)+'deg) translateX('+(-25*(1-clamp(spread)))+'%)'
  leaves.forEach((leaf,i)=>{
@@ -117,7 +156,9 @@ function animateBook(q){
  })
  let current=Math.max(0,Math.round(spread)-1)
  if(active!==current){
+  if(active!==-1)angle.value=0
   active=current
+  $('#lessonText').textContent=topics[current].textContent+'. '+topics[current].nextElementSibling.textContent
   ;[...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)))
   holders[current].append(puppet)
  }
@@ -125,12 +166,12 @@ function animateBook(q){
  puppet.style.transform='translateY('+(1-lift)*22+'%) scale('+(.56+.44*lift)+')'
  puppet.style.opacity=lift
  if(lift>.01&&(lastModel!==current||t-lastTime>.032)){
-  renderObject(current,t+1.22,px);lastModel=current;lastTime=t
+  renderObject(current,t+1.22,px,Number(angle.value)*PI/180);lastModel=current;lastTime=t
  }
 }
 function draw(){
  const q=3.4*clamp(scrollY/Math.max(1,home.offsetHeight-h))
- px+=((paused?0:mx)-px)*.082;py+=((paused?0:my)-py)*.082
+ if(!paused&&!drag){px+=(mx-px)*.082;py+=(my-py)*.082}
  animateBook(q)
  navFlag(t)
  if(q>.5){cv.style.visibility='hidden';return}
@@ -148,22 +189,29 @@ function draw(){
  cv.style.opacity=1-ease(q/.32)
  let objects=mobile?[[.116,.57,.093,'А',[253,93,30],-.3],[.91,.73,.081,'Ө',[36,123,238],.28],[.28,.526,.072,'pencil',[],-.72]]:[[.431,.321,.043,'А',[255,99,36],-.28],[.93,.781,.04,'Ө',[255,167,17],.33],[.554,.227,.039,'pencil',[],-.75],[.493,.847,.037,'Б',[40,119,231],-.23]]
  objects.forEach(([a,b,r,type,color,angle],i)=>{
+  if(h<=540&&w>h)return
+  if(mobile&&h<675&&type==='pencil')return
   let phase=t+i*2,depth=1+q*(1+i*.36)
   let x=w*(a+(a-.6)*(depth-1)*.52+px*.032),y=h*(b+(b-.5)*(depth-1)*.6+py*.025)+sin(phase)*s*.018
   model(x,y,s*r*depth,angle+.31*sin(phase)+q*(i%2?1:-1),.85*cos(phase*1.4)+q*6,.24*sin(phase)+q*2,type,color)
  })
 }
 onresize=resize;resize();onscroll()
-let last=0
+let last=0,frameId=0
+function scheduleFrame(){
+ if(!paused&&!document.hidden&&!frameId)frameId=requestAnimationFrame(frame)
+}
+document.addEventListener('visibilitychange',scheduleFrame)
 function frame(now){
+ frameId=0
  if(!paused&&now-last>=16){
   t+=Math.min(.08,(now-last)/1000);last=now
   if(scrollY<home.offsetHeight)draw()
   else navFlag(t)
  }
- requestAnimationFrame(frame)
+ scheduleFrame()
 }
-requestAnimationFrame(frame)
+scheduleFrame()
 function openChapter(){
  const page=['#language','#dance','#music','#sport'].indexOf(location.hash)
  if(page>=0)jump(page)

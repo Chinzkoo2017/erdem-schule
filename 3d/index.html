@@ -1,12 +1,12 @@
 <!doctype html><html lang="mn"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Эрдэм сургууль · Erdem Schule Mittelfranken</title>
-<link rel="icon" href="../images/logo.jpg"><link rel="stylesheet" href="style.css?v=5">
+<link rel="icon" href="../images/logo.jpg"><link rel="stylesheet" href="style.css?v=6">
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
 <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="3"/><path d="M12 17v4M7 21h10"/></symbol>
 <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></symbol></svg>
 <header><a class="brand" href="#home"><img class="crest" width="60" height="60" src="../images/logo.jpg" alt=""><span>Эрдэм сургууль<small>Erdem Schule Mittelfranken</small></span></a>
 <nav><a href="#about" data-de="Über uns">Бидний тухай</a><a href="#courses" data-de="Kurse">Хөтөлбөр</a><a href="#schedule" data-de="Stundenplan">Хуваарь</a><a href="#contact" data-de="Kontakt">Холбоо барих</a></nav>
-<button id="lang"><canvas id="languageFlag" width="112" height="76" aria-hidden="true"></canvas><span>MN</span><i></i></button><div id="options" hidden><button lang="mn">Монгол</button><button lang="de">Deutsch</button></div>
+<button id="lang" aria-controls="options" aria-expanded="false"><canvas id="languageFlag" width="112" height="76" aria-hidden="true"></canvas><span>MN</span><i></i></button><div id="options" hidden><button lang="mn">Монгол</button><button lang="de">Deutsch</button></div>
 <a class="pill navy" href="https://erdem-schule.de/classroom/"><svg class="icon"><use href="#monitor"/></svg><span data-de="Online-Klasse">Онлайн анги</span></a><button id="menu" aria-label="Цэс" aria-expanded="false">☰</button></header>
 <main><section id="home"><div class="scene"><div class="sky"></div>
 <div id="world" aria-hidden="true">
@@ -18,7 +18,9 @@
  </div>
 </div>
 <canvas id="air" aria-hidden="true"></canvas><div id="stage" aria-hidden="true"><div id="volume"></div></div>
-<div id="choices" hidden><div id="tabs"></div><button id="close" aria-label="Хаах">×</button></div><button id="again" data-de="Buch öffnen">Ном дэлгэх</button>
+<div id="choices" hidden><label class="turn"><span data-de="Modell drehen">Загварыг эргүүлэх</span>
+<input id="angle" type="range" min="-180" max="180" value="0" step="5"></label>
+<div id="lessonText" role="status"></div><div id="tabs"></div><button id="close" aria-label="Хаах">×</button></div><button id="again" data-de="Buch öffnen">Ном дэлгэх</button>
 <div class="copy"><a class="ann" href="#about"><svg viewBox="0 0 24 24"><path fill="#ffad16" d="M12 1L15.5 8 23 9 17.5 14.5 19 22 12 18.4 5 22 6.5 14.5 1 9 8.5 8Z"/></svg><span data-de="15 Jahre Erdem Schule">Эрдэм сургуулийн 15 жил</span></a>
 <h1>Эх хэл. <br>Соёл.<br><em>Эрдэм.</em></h1>
 <p data-de="In Erlangen und online entdecken Kinder die mongolische Sprache, Musik und Kultur.">Эрлангенд болон цахимаар хүүхдүүдтэйгээ монгол хэл, дуу хөгжим, өв соёлоо хамтдаа суръя.</p>
@@ -35,4 +37,4 @@
 <section id="schedule" class="block"><div><strong>2026 / 2027</strong><h2 data-de="Stundenplan">Хичээлийн хуваарь</h2><a class="pill navy" href="https://erdem-schule.de/schedule.html" data-de="Alle Termine">Бүх хуваарь</a></div><div><h3 data-de="Samstag · Online">Бямба гараг · Онлайн</h3><p data-de="Mongolisch für die mittlere und die obere Gruppe.">Дунд болон ахлах ангийн монгол хэлний хичээл.</p><h3 data-de="Sonntag · Erlangen">Ням гараг · Эрланген</h3><p data-de="Mongolischer Tanz, Gitarre und Ukulele vor Ort.">Үндэсний бүжиг, гитар, укулелегийн хичээл танхимаар орно.</p><a href="https://www.google.com/maps/search/?api=1&query=Easthaus+Schenkstra%C3%9Fe+111+Erlangen">Easthaus, Schenkstraße 111, 91052 Erlangen</a></div></section>
 <section id="contact"><h2 data-de="Ihr Kind anmelden">Хүүхдээ бүртгүүлэх</h2><p data-de="Schreiben Sie uns eine E-Mail mit Namen und Alter Ihres Kindes. Wir melden uns bei Ihnen.">Хүүхдийнхээ нэр, насыг бичээд бидэнд имэйл илгээгээрэй. Бид тантай эргэн холбогдоно.</p><a id="email" class="pill orange" href="mailto:info@erdem-schule.de">info@erdem-schule.de</a></section></main>
 <footer>Erdem Sprach- und Kulturzentrum e.V.<a href="https://www.facebook.com/erdemschule">Facebook</a><a href="https://erdem-schule.de/impressum.html">Impressum</a><a href="https://erdem-schule.de/datenschutz.html">Datenschutz</a></footer>
-<script src="flag.js?v=5"></script><script src="models.js?v=5"></script><script src="app.js?v=5"></script></body></html>
+<script src="flag.js?v=6"></script><script src="webgl.js?v=6"></script><script src="models.js?v=6"></script><script src="app.js?v=6"></script></body></html>
